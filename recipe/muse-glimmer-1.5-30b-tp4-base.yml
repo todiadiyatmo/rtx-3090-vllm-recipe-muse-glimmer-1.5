@@ -1,0 +1,94 @@
+name: muse-glimmer-15-30b-tp4
+
+services:
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:nightly-c389fd6fa035d0f650b1ceb9e653d3a9dcbd1247@sha256:d4d8a98813b8d517e2fb826ca58ca73021be93c485b36428db15b956ae691cc3}
+    restart: "no"
+    init: true
+    runtime: nvidia
+    ipc: host
+    shm_size: "16gb"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0', '1', '2', '3']
+              capabilities: [gpu]
+    volumes:
+      - type: bind
+        source: ${MODEL_DIR:-./models/Muse-Glimmer-1.5-30B-MXFP8}
+        target: /models/model
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./cache/huggingface:/root/.cache/huggingface
+      - ./cache/torch_compile:/root/.cache/vllm/torch_compile_cache
+      - ./cache/triton:/root/.triton/cache
+      - ./cache/torch_kernels:/root/.cache/torch
+      - ./recipe/overlay-base/vllm/model_executor/layers/quantization/compressed_tensors/transform/module.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/quantization/compressed_tensors/transform/module.py:ro
+      - ./recipe/overlay-base/vllm/model_executor/parameter.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/parameter.py:ro
+      - ./recipe/overlay-base/vllm/tool_parsers/muse_glimmer_tool_parser.py:/usr/local/lib/python3.14/dist-packages/vllm/tool_parsers/muse_glimmer_tool_parser.py:ro
+      - ./recipe/overlay-base/vllm/v1/attention/backends/flashinfer.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/attention/backends/flashinfer.py:ro
+    environment:
+      VLLM_API_KEY: ${VLLM_API_KEY:?Set a nonempty VLLM_API_KEY in .env}
+      VLLM_LOGGING_LEVEL: INFO
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      CUDA_VISIBLE_DEVICES: "0,1,2,3"
+      VLLM_WORKER_MULTIPROC_METHOD: spawn
+      NCCL_CUMEM_ENABLE: "0"
+      NCCL_P2P_DISABLE: ${NCCL_P2P_DISABLE:-0}
+      NCCL_P2P_LEVEL: ${NCCL_P2P_LEVEL:-SYS}
+      NCCL_MIN_NCHANNELS: "4"
+      NCCL_MAX_NCHANNELS: "4"
+      VLLM_NO_USAGE_STATS: "1"
+      TRITON_CACHE_DIR: /root/.triton/cache
+      OMP_NUM_THREADS: "1"
+    command:
+      - /models/model
+      - --served-model-name
+      - ${SERVED_MODEL_NAME:-muse-glimmer-1.5-30b}
+      - --dtype
+      - bfloat16
+      - --kv-cache-dtype
+      - auto
+      - --tensor-parallel-size
+      - "4"
+      - --max-model-len
+      - ${MAX_MODEL_LEN:-378528}
+      - --max-num-seqs
+      - "6"
+      - --max-num-batched-tokens
+      - "${MAX_NUM_BATCHED_TOKENS:-4096}"
+      - '--attention-config={"backend_per_kind": {"full_attention": "FLASHINFER", "sliding_window": "TRITON_ATTN"}}'
+      - --gpu-memory-utilization
+      - ${GPU_MEMORY_UTILIZATION:-0.92}
+      - --disable-custom-all-reduce
+      - '--limit-mm-per-prompt={"image": 16, "video": 0}'
+      - --enable-prefix-caching
+      - --prefix-cache-retention-interval
+      - "8192"
+      - --enable-prompt-tokens-details
+      - --reasoning-parser
+      - muse_glimmer
+      - --tool-call-parser
+      - muse_glimmer
+      - --enable-auto-tool-choice
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    ports:
+      - "${HOST_IP:-127.0.0.1}:${HOST_PORT:-8000}:8000"
+    healthcheck:
+      test: [CMD, curl, -sf, http://localhost:8000/health]
+      interval: 15s
+      timeout: 5s
+      retries: 120
+      start_period: 2400s
