@@ -37,12 +37,22 @@ def target() -> dict:
 
 
 @pytest.fixture
+def int8() -> dict:
+    return load("MUSE_INT8_DIR")
+
+
+@pytest.fixture
 def draft() -> dict:
     return load("MUSE_DRAFT_DIR")
 
 
 def recipe(name: str) -> Path:
     return RECIPE / f"muse-glimmer-1.5-30b-tp4-{name}.yml"
+
+
+def model_dir_and_mounts(path: Path) -> tuple[str, list[str]]:
+    model, *mounts = service(path)["volumes"]
+    return model["source"], mounts
 
 
 def patched_files(path: Path) -> dict[str, str]:
@@ -54,20 +64,44 @@ def patched_files(path: Path) -> dict[str, str]:
 
 
 @pytest.mark.parametrize(
-    "name, overlay",
+    "name, overlays",
     [
-        ("base", "base"),
-        ("humming-offload-dflash", "offload"),
-        ("marlin-offload-dflash", "offload"),
-        ("humming-dflash", None),
-        ("marlin-dflash", None),
+        ("base-fp8", ["base"]),
+        ("base-int8", ["base", "int8"]),
+        ("humming-offload-dflash", ["offload"]),
+        ("marlin-offload-dflash", ["offload"]),
+        ("int8-offload-dflash", ["offload"]),
+        ("humming-dflash", []),
+        ("marlin-dflash", []),
     ],
 )
-def test_profile_mounts_every_file_of_its_overlay(name, overlay):
-    folder = RECIPE / f"overlay-{overlay}"
-    files = [p.relative_to(folder) for p in (folder / "vllm").rglob("*.py")] if overlay else []
-    assert patched_files(recipe(name)) == {
-        f"./recipe/overlay-{overlay}/{file}": f"{PACKAGES}{file}" for file in files
+def test_profile_mounts_every_file_of_its_overlays(name, overlays):
+    expected = {}
+    for overlay in overlays:
+        folder = RECIPE / f"overlay-{overlay}"
+        for path in (folder / "vllm").rglob("*.py"):
+            file = path.relative_to(folder)
+            expected[f"./recipe/overlay-{overlay}/{file}"] = f"{PACKAGES}{file}"
+    assert patched_files(recipe(name)) == expected
+
+
+def test_int8_base_changes_only_the_checkpoint_and_one_file():
+    fp8, int8 = service(recipe("base-fp8")), service(recipe("base-int8"))
+    fp8_model, fp8_mounts = model_dir_and_mounts(recipe("base-fp8"))
+    int8_model, int8_mounts = model_dir_and_mounts(recipe("base-int8"))
+    assert "${MODEL_DIR:-" in fp8_model and "${INT8_MODEL_DIR:-" in int8_model
+    assert [m for m in int8_mounts if "/overlay-int8/" not in m] == fp8_mounts
+    del fp8["volumes"], int8["volumes"]
+    assert int8 == fp8
+
+
+def test_int8_profile_changes_only_the_kernels():
+    """Without these kernels the W8A8 layers run with Cutlass, which prefills slower."""
+    fp8, int8 = options(recipe("humming-offload-dflash")), options(recipe("int8-offload-dflash"))
+    changed = [(a, b) for a, b in zip(fp8, int8, strict=True) if a != b]
+    assert len(changed) == 1
+    assert json.loads(changed[0][1].removeprefix("--kernel-config=")) == {
+        "linear_backend_per_quant": {"int8_w8a8": "humming", "mixed_precision": "humming"}
     }
 
 
@@ -82,7 +116,7 @@ def test_profile_adds_only_what_its_name_says(kernel, offload):
     kernels = next(arg for arg in args if arg.startswith("--kernel-config="))
     assert json.loads(kernels.split("=", 1)[1]) == {"linear_backend_per_quant": {"mxfp8": kernel}}
     args = [arg for arg in args if not arg.startswith(("--kernel-config=", "--speculative-config="))]
-    assert args == options(recipe("base"))
+    assert args == options(recipe("base-fp8"))
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
@@ -94,7 +128,7 @@ def test_image_accepts_the_options(path):
         ["--model", *options(path)]
     )
     assert args.max_model_len == 378528
-    if path.stem.endswith("-base"):
+    if "-base-" in path.stem:
         assert not args.speculative_config
         return
     speculative = args.speculative_config
@@ -125,6 +159,27 @@ def test_host_slot_holds_one_group_of_layers(target):
     heads_per_gpu = max(text["num_key_value_heads"] // 4, 1)
     row = 2 * heads_per_gpu * text["head_dim"] * 2
     assert row * layers.count("full_attention") * 128 == 851968
+
+
+def test_int8_checkpoint_mixes_w8a8_and_w8a16(int8, target):
+    """The README's list of layers per format."""
+    config = int8["quantization_config"]
+    layers = {}
+    for group in config["config_groups"].values():
+        assert (group["weights"]["num_bits"], group["weights"]["strategy"]) == (8, "channel")
+        activations = group["input_activations"]
+        if activations:
+            assert activations["num_bits"] == 8 and activations["dynamic"] and activations["symmetric"]
+        layers["w8a8" if activations else "w8a16"] = {
+            name.removeprefix("re:.*\\.").removesuffix("$") for name in group["targets"]
+        }
+    assert layers == {
+        "w8a8": {f"self_attn\\.{n}_proj" for n in ("q", "k", "v", "gate")}
+        | {"mlp\\.gate_proj", "mlp\\.up_proj"},
+        "w8a16": {"self_attn\\.o_proj", "mlp\\.down_proj"},
+    }
+    text, fp8_text = int8.get("text_config", int8), target.get("text_config", target)
+    assert text["layer_types"] == fp8_text["layer_types"]
 
 
 def test_drafter_matches_the_target(target, draft):

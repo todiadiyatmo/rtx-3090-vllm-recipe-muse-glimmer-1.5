@@ -9,7 +9,7 @@ import pytest
 import vllm
 
 RECIPE = Path(__file__).resolve().parents[2] / "recipe"
-OVERLAYS = [RECIPE / name for name in os.environ.get("OVERLAYS", "overlay-base:overlay-offload").split(":")]
+OVERLAYS = [RECIPE / name for name in os.environ.get("OVERLAYS", "overlay-base:overlay-offload:overlay-int8").split(":")]
 
 
 def _read_sums(overlay: Path) -> dict[str, str]:

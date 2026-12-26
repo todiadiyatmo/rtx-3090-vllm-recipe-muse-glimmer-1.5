@@ -1,0 +1,11 @@
+The file under vllm/ is a modified copy of a vLLM source file under the Apache
+License, Version 2.0 (see LICENSE).
+
+vLLM
+Copyright contributors to the vLLM project
+https://github.com/vllm-project/vllm
+
+The change was made for this repository.
+
+Unofficial community work. Not affiliated with or endorsed by Meta, NVIDIA or
+the vLLM project.

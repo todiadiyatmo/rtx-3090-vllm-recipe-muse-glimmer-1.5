@@ -13,7 +13,13 @@ All files are under the Apache License 2.0. See `LICENSE` and `NOTICE` in each d
 | `model_executor/layers/quantization/compressed_tensors/transform/module.py`, `model_executor/parameter.py` | The W4A16 drafter uses Hadamard transforms in blocks of 64, which vLLM refuses with tensor parallelism. They are allowed when each GPU holds whole blocks | This repository |
 | `tool_parsers/muse_glimmer_tool_parser.py` | Requests that force a tool with `tool_choice` are constrained to the model's call format | Pull request 77307, open |
 
-## `overlay-offload`: the two offload profiles
+## `overlay-int8`: the `int8` base
+
+| File | Change | Origin |
+|---|---|---|
+| `model_executor/kernels/linear/int8/humming.py` | vLLM selects the Humming kernel for W8A8 layers but gives it no input format, so it computes with 16-bit activations. This passes the INT8 one, and refuses asymmetric activations | This repository |
+
+## `overlay-offload`: the offload profiles
 
 | Files | Change | Origin |
 |---|---|---|
@@ -42,4 +48,5 @@ Each overlay has `SHA256SUMS` for its own files and `STOCK_SHA256SUMS` for the s
 ```bash
 (cd recipe/overlay-base && sha256sum -c SHA256SUMS)
 (cd recipe/overlay-offload && sha256sum -c SHA256SUMS)
+(cd recipe/overlay-int8 && sha256sum -c SHA256SUMS)
 ```
