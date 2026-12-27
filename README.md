@@ -1,10 +1,10 @@
 # Muse Glimmer 1.5 30B on 4× RTX 3090
 
-![Muse Glimmer 1.5 30B on 4× RTX 3090: config, hardware, KV cache tiers, resume time and throughput](docs/img/summary.svg)
+![Muse Glimmer 1.5 30B on 4× RTX 3090: config, hardware, prefill speed of INT8 and MXFP8, KV cache tiers, resume time and decode speed](docs/img/summary.svg)
 
 Docker Compose recipes for **Muse Glimmer 1.5 30B** (dense, 13 global and 39 sliding-window layers, text and images) on four 24 GiB Ampere GPUs (**4× RTX 3090**, PCIe, no NVLink) with vLLM nightly `c389fd6fa`. A few patched vLLM files are mounted over the official image, so there is nothing to build.
 
-- **Two checkpoints, one base file each.** The INT8 one reads new prompts 20 to 22% faster than MXFP8 and decodes 1 to 10% faster: 43,000 tokens in **10.9 s** instead of 13.3 s.
+- **Two checkpoints, one base file each.** The INT8 one reads new prompts 20 to 22% faster than MXFP8: **3,959 tok/s** instead of 3,240 at 43,000 tokens, or 10.9 s instead of 13.3 s. It decodes 1 to 10% faster.
 - **Start with MXFP8 and Humming.** It is the better tested of the two. Marlin kernels are also there: they read prompts slower and decode about 10% faster with four to six sessions.
 - **Use an offload profile for agents and long chats.** It adds a second KV cache tier in host RAM. A 110,000-token session that the GPUs had dropped answered again in about **0.6 s** instead of 65 s.
 - **All profiles use the DFlash-2 drafter** and FlashInfer on the global layers.
