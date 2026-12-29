@@ -57,6 +57,7 @@ Every profile in this table is used with [`base`](recipe/muse-glimmer-1.5-30b-tp
 - **It does not let more tokens run at once.** Tier 1 sets that.
 - **The tiers overlap.** Finished blocks are copied to tier 2 while they are still in tier 1, so some tokens are in both. The total is an upper limit: the real capacity is between tier 2 alone and the total. Offload keeps more sessions than the GPUs alone only when tier 2 is the larger one. That is why the default is 48 GiB.
 - **Sizing:** with a BF16 KV cache a token takes 26,624 bytes of host RAM for the global layers, so 48 GiB holds about 16 sessions of 110,000 tokens. FP8 takes half of that. Change it with `OFFLOAD_GIB`. The RAM is pinned. 60 GiB also ran, and left at least 23 GiB available on a host with 160 GB.
+- **Idle sessions stay longer.** Every profile uses a custom [eviction order](#eviction), so old sliding-window blocks do not push idle sessions out of GPU memory or host RAM.
 - **Checkpoints:** the sliding-window layers can only restart where their last 2,048 tokens were kept. Every profile keeps a checkpoint every 8,192 tokens (`--prefix-cache-retention-interval 8192`), so an edited or branched prompt restarts from the nearest one.
 
 Time to first token with offload. Measured with Marlin, nightly `5abeebdb`, 32 GiB and an MXFP8 drafter:
@@ -68,6 +69,35 @@ Time to first token with offload. Measured with Marlin, nightly `5abeebdb`, 32 G
 | Four such sessions at once, from host RAM | 0.6 to 1.3 s | all |
 | Edit near the end of that session | 2.3 to 2.4 s | 106,496 |
 | New branch from the middle, about 59,000 tokens | 1.5 to 1.6 s | 57,344 |
+
+### Eviction
+
+Every turn leaves a 2,048-token sliding-window tail in the KV cache. Once a session moves to the next turn, its previous tail is dead weight—yet plain LRU treats those new leftovers as fresh and evicts idle sessions instead.
+
+The [overlays](recipe/OVERLAYS.md) change the eviction order in both tiers: **evict dead sliding-window tails from earlier turns first, and keep idle sessions.** GPU memory is covered in every profile, and host RAM in every offload profile. There is nothing to configure.
+
+Host RAM: time to first token when resuming after five other sessions write ~474K–500K new tokens and the GPU cache is cleared (4 GPUs, Humming, 48 GiB offload, `--max-num-seqs` 6 on BF16 / 8 on FP8):
+
+| Resumed session | BF16, LRU | BF16, this order | FP8, LRU | FP8, this order |
+|---|---:|---:|---:|---:|
+| Idle (~114,600 tokens) | 38.8 s | **0.61 s** | 38.8 to 38.9 s | **0.53 to 0.58 s** |
+| Idle (~57,000 tokens) | 17.9 s | **0.30 s** | 18.0 to 18.1 s | **0.26 to 0.38 s** |
+| Fork parent, branched after 32 s (~57,000 tokens) | 17.9 s | **0.28 s** | 18.0 s | **0.26 to 0.28 s** |
+| Fork parent, branched after 5 s (~57,000 tokens) | 17.9 s | 2.8 s | 18.1 s | 2.8 to 18.0 s |
+
+GPU memory: the same test without offload and without clearing the cache (4 GPUs, Humming, FP8 KV cache, 2,430,548 tokens of tier 1, `--max-num-seqs` 8):
+
+| Resumed session | LRU | This order |
+|---|---:|---:|
+| Idle (~114,700 tokens) | 38.3 s | **0.50 s** |
+| Idle (~57,000 tokens) | 17.8 s | **0.23 s** |
+| Fork parent, branched after 32 s (~57,000 tokens) | 17.8 s | **0.22 s** |
+| Fork parent, branched after 5 s (~57,000 tokens) | 17.8 s | 2.7 s |
+
+- **Fork protection (`SWA_TAIL_IDLE=30`):** if a prompt sits idle for 30+ seconds before the next request continues it, its tail is kept so a branched session's parent can still resume.
+- **Safe fallback:** the global-attention group is read from the model. If the blocks in host RAM do not match it, the server logs one error and uses plain LRU there.
+- **Plain LRU:** set `SWA_TAIL_DISABLE=1`.
+- **Not measured:** the Marlin and two-GPU profiles, and GPU memory with a BF16 KV cache.
 
 ### Choices
 
@@ -231,7 +261,7 @@ The Marlin prompt times at 200 W were measured with the NVFP4 drafter.
 
 ## Overlays
 
-Every profile mounts four patched vLLM files, and the offload profiles mount ten more. They come from two open vLLM pull requests and two fixes made here. See [`recipe/OVERLAYS.md`](recipe/OVERLAYS.md).
+Every profile mounts six patched vLLM files, and the offload profiles mount eleven more. They come from two open vLLM pull requests, and two fixes and an eviction order made here. See [`recipe/OVERLAYS.md`](recipe/OVERLAYS.md).
 
 - `tests/run.sh` checks the overlays, the options and the checkpoints inside the image, without a GPU.
 - `tools/port.sh <image>` merges the overlays into another nightly and lists the conflicts.

@@ -211,3 +211,9 @@ def test_drafter_matches_the_target(target, draft):
         if arg.startswith("--speculative-config=")
     )
     assert json.loads(speculative)["num_speculative_tokens"] < draft["dflash_config"]["block_size"]
+
+
+@pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
+def test_eviction_needs_no_settings(path):
+    assert "SWA_TAIL" not in path.read_text()
+    assert "--kv-transfer-config" not in options(path)

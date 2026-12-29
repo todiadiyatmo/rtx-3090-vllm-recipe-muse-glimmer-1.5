@@ -35,6 +35,8 @@ services:
       - ./recipe/overlay-base/vllm/model_executor/parameter.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/parameter.py:ro
       - ./recipe/overlay-base/vllm/tool_parsers/muse_glimmer_tool_parser.py:/usr/local/lib/python3.14/dist-packages/vllm/tool_parsers/muse_glimmer_tool_parser.py:ro
       - ./recipe/overlay-base/vllm/v1/attention/backends/flashinfer.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/attention/backends/flashinfer.py:ro
+      - ./recipe/overlay-base/vllm/v1/core/single_type_kv_cache_manager.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/core/single_type_kv_cache_manager.py:ro
+      - ./recipe/overlay-base/vllm/v1/core/swa_tail_eviction.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/core/swa_tail_eviction.py:ro
     environment:
       VLLM_API_KEY: ${VLLM_API_KEY:?Set a nonempty VLLM_API_KEY in .env}
       VLLM_LOGGING_LEVEL: INFO

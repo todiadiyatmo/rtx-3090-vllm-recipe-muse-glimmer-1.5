@@ -8,5 +8,8 @@ https://github.com/vllm-project/vllm
 The changes come from this pull request:
 https://github.com/vllm-project/vllm/pull/56953
 
+vllm/v1/kv_offload/cpu/policies/swa_tail_lru.py is a new file from this
+repository.
+
 Unofficial community work. Not affiliated with or endorsed by Meta, NVIDIA or
 the vLLM project.

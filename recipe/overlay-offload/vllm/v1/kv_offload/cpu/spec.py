@@ -25,6 +25,7 @@ from vllm.v1.kv_offload.cpu.common import CPUOffloadingInfo, CPUOffloadingMetric
 from vllm.v1.kv_offload.cpu.endpoints.local import LocalCPUEndpoint
 from vllm.v1.kv_offload.cpu.manager import CPUOffloadingManager
 from vllm.v1.kv_offload.cpu.platforms.factory import get_device_runtime
+from vllm.v1.kv_offload.cpu.policies import swa_tail_lru
 from vllm.v1.kv_offload.cpu.shared_offload_region import (
     REGION_SEGMENTS,
     SharedOffloadRegion,
@@ -287,7 +288,9 @@ class CPUOffloadingSpec(OffloadingSpec):
         # worker-side
         self._worker: CPUOffloadingWorker | None = None
 
-        self.eviction_policy: str = self.extra_config.get("eviction_policy", "lru")
+        self.eviction_policy: str = self.extra_config.get(
+            "eviction_policy"
+        ) or swa_tail_lru.default_policy(config.groups)
         self.cache_policy_module_path: str | None = self.extra_config.get(
             "cache_policy_module_path"
         )

@@ -14,6 +14,7 @@ services:
       - ./recipe/overlay-offload/vllm/v1/kv_offload/cpu/endpoints/local.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/endpoints/local.py:ro
       - ./recipe/overlay-offload/vllm/v1/kv_offload/cpu/platforms/base.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/platforms/base.py:ro
       - ./recipe/overlay-offload/vllm/v1/kv_offload/cpu/platforms/cuda.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/platforms/cuda.py:ro
+      - ./recipe/overlay-offload/vllm/v1/kv_offload/cpu/policies/swa_tail_lru.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/policies/swa_tail_lru.py:ro
       - ./recipe/overlay-offload/vllm/v1/kv_offload/cpu/spec.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/cpu/spec.py:ro
       - ./recipe/overlay-offload/vllm/v1/kv_offload/file_mapper.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/file_mapper.py:ro
       - ./recipe/overlay-offload/vllm/v1/kv_offload/tiering/spec.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/kv_offload/tiering/spec.py:ro
