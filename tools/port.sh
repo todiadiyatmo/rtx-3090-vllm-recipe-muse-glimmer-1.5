@@ -20,12 +20,12 @@ export LC_ALL=C
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 new=${1:?usage: tools/port.sh <new image> [output directory]}
 out=${2:-$root/tmp/port}
-old=$(sed -nE 's/^ *image: \$\{VLLM_IMAGE:-(.*)\}$/\1/p' "$root/recipe/muse-glimmer-1.5-30b-tp4-base-fp8.yml")
+old=$(sed -nE 's/^ *image: \$\{VLLM_IMAGE:-(.*)\}$/\1/p' "$root/recipe/muse-glimmer-1.5-30b-tp4-base.yml")
 [ ! -e "$out" ] || { echo "$out exists, choose another directory" >&2; exit 2; }
 work=$(mktemp -d)
 trap 'rm -rf "${work:?}"' EXIT
 
-files=$(cd "$root/recipe" && find overlay-base overlay-offload overlay-int8 -type f -name '*.py' | sort)
+files=$(cd "$root/recipe" && find overlay-base overlay-offload -type f -name '*.py' | sort)
 
 # stock <image> <directory>: the image's copies of the overlay's files
 stock() {
@@ -66,7 +66,7 @@ for file in $files; do
     printf '%s  %s\n' "$(sha256sum <"$theirs" | cut -d' ' -f1)" "$path" >>"$out/$overlay/STOCK_SHA256SUMS"
   fi
 done
-for overlay in overlay-base overlay-offload overlay-int8; do
+for overlay in overlay-base overlay-offload; do
   (cd "$out/$overlay" && find vllm -name '*.py' | sort | xargs sha256sum >SHA256SUMS)
 done
 echo "$(wc -w <<<"$files") files in $out"

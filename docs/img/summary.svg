@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1190" width="1280" height="1190" role="img" aria-label="Muse Glimmer 1.5 30B with vLLM on 4x RTX 3090 at 225 W per card, Humming kernels. Prefill of a new 43,000-token prompt runs at 3,959 tokens per second with the INT8 checkpoint and 3,240 with MXFP8, 22 percent faster: 10.9 instead of 13.3 seconds. At 87,000 tokens it is 3,693 and 3,084, 20 percent faster: 23.5 instead of 28.1 seconds. Two KV cache tiers in the offload profiles: 1,144,179 tokens in GPU memory and about 1.88 million tokens in 48 GiB of host RAM. A 110,000-token session that the GPUs dropped resumes in 0.6 seconds from RAM instead of 65 seconds with a new prefill. Decode per session on code, INT8 and MXFP8: 225 and 218 tokens per second with 1 session, 170 and 155 with 4, 134 and 125 with 6. On prose: 129 and 125, 90 and 90, 76 and 71." font-family="Arial, Helvetica, sans-serif">
-<rect x="1" y="1" width="1278" height="1188" rx="21" fill="#08111c" stroke="#1b3048" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1416" width="1280" height="1416" role="img" aria-label="Muse Glimmer 1.5 30B MXFP8 with vLLM on 4x RTX 3090 at 225 W per card. Prefill of a new 43,000-token prompt runs at 3,259 tokens per second with Humming kernels and 2,388 with Marlin, 36 percent faster: 13.2 instead of 18.0 seconds. At 87,000 tokens it is 3,084 and 2,292, 35 percent faster: 28.1 instead of 37.8 seconds. Two KV cache tiers in the offload profiles: GPU memory holds 1.14 million tokens with a BF16 KV cache and 2.07 million with FP8, and 48 GiB of host RAM holds 1.88 and 3.67 million. Together that is at most 3.03 and 5.74 million, because copies can be in both tiers. A 110,000-token session that the GPUs dropped resumes in 0.6 seconds from RAM instead of 65 seconds with a new prefill. Decode per session on code with Humming, BF16 and FP8 KV cache: 236 and 240 tokens per second with 1 session, 165 and 162 with 4, 133 and 135 with 6. On prose: 122 and 131, 88 and 88, 70 and 70. On two GPUs the W4 checkpoint with an FP8 KV cache and Marlin kernels decodes 182 tokens per second on code and 100 on prose with 1 session, 96 and 52 with 6. A new 43,000-token prompt takes 26.7 seconds, and the two GPUs hold 2.08 million KV tokens. The weights take 18 GB instead of 32." font-family="Arial, Helvetica, sans-serif">
+<rect x="1" y="1" width="1278" height="1414" rx="21" fill="#08111c" stroke="#1b3048" stroke-width="2"/>
 <text x="52" y="84" font-size="44" fill="#f5f8fc" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B</text>
-<text x="52" y="118" font-size="20" fill="#8ea4bb" font-weight="400" text-anchor="start">vLLM on 4× RTX 3090 (Ampere, 24 GB, PCIe)</text>
+<text x="52" y="118" font-size="20" fill="#8ea4bb" font-weight="400" text-anchor="start">vLLM on 4× RTX 3090, or 2× with the W4 checkpoint (Ampere, 24 GB, PCIe)</text>
 <rect x="52" y="154" width="508" height="456" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
 <text x="80" y="196" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">CONFIG</text>
 <line x1="80" y1="214" x2="532" y2="214" stroke="#17283b"/>
 <text x="82" y="245" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Model</text>
-<text x="202" y="245" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Muse Glimmer 1.5 30B, text and images</text>
+<text x="202" y="245" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Muse Glimmer 1.5, text + images</text>
 <line x1="80" y1="262" x2="532" y2="262" stroke="#17283b"/>
 <text x="82" y="293" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Engine</text>
 <text x="202" y="293" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">vLLM nightly c389fd6fa, patched</text>
 <line x1="80" y1="310" x2="532" y2="310" stroke="#17283b"/>
 <text x="82" y="341" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Weights</text>
-<text x="202" y="341" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">MXFP8 or INT8, one base file each</text>
+<text x="202" y="341" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">MXFP8, or W4 on two GPUs</text>
 <line x1="80" y1="358" x2="532" y2="358" stroke="#17283b"/>
 <text x="82" y="389" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Kernels</text>
-<text x="202" y="389" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Humming, or Marlin for MXFP8</text>
+<text x="202" y="389" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Humming or Marlin</text>
 <line x1="80" y1="406" x2="532" y2="406" stroke="#17283b"/>
 <text x="82" y="437" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Drafter</text>
 <text x="202" y="437" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">DFlash-2 W4A16, 7 draft tokens</text>
@@ -24,7 +24,7 @@
 <text x="202" y="485" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">FlashInfer + Triton</text>
 <line x1="80" y1="502" x2="532" y2="502" stroke="#17283b"/>
 <text x="82" y="533" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">KV cache</text>
-<text x="202" y="533" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">BF16, optional offload to RAM</text>
+<text x="202" y="533" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">BF16 or FP8, optional offload</text>
 <line x1="80" y1="550" x2="532" y2="550" stroke="#17283b"/>
 <text x="82" y="581" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Context</text>
 <text x="202" y="581" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">378,528 tokens, 6 sessions</text>
@@ -39,105 +39,135 @@
 <line x1="80" y1="788" x2="532" y2="788" stroke="#17283b"/>
 <text x="82" y="819" font-size="16" fill="#8ea4bb" font-weight="400" text-anchor="start">Host RAM</text>
 <text x="202" y="819" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Offload adds 48 GiB</text>
-<rect x="52" y="870" width="508" height="264" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<rect x="52" y="870" width="508" height="328" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
 <text x="80" y="912" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">PROFILES</text>
 <text x="532" y="912" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">all with DFlash-2</text>
 <line x1="80" y1="930" x2="532" y2="930" stroke="#17283b"/>
-<text x="82" y="961" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">MXFP8 Humming</text>
+<text x="82" y="961" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Humming</text>
 <text x="248" y="961" font-size="15" fill="#8ea4bb" font-weight="400" text-anchor="start">start here, with or without offload</text>
-<line x1="80" y1="978" x2="532" y2="978" stroke="#17283b"/>
-<text x="82" y="1009" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">MXFP8 Marlin</text>
-<text x="248" y="1009" font-size="15" fill="#8ea4bb" font-weight="400" text-anchor="start">faster decode with 4 to 6 sessions</text>
-<line x1="80" y1="1026" x2="532" y2="1026" stroke="#17283b"/>
-<text x="82" y="1057" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">INT8 Humming</text>
-<text x="248" y="1057" font-size="15" fill="#8ea4bb" font-weight="400" text-anchor="start">fastest prompts, with offload</text>
-<line x1="80" y1="1074" x2="532" y2="1074" stroke="#17283b"/>
-<text x="82" y="1105" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Offload</text>
-<text x="248" y="1105" font-size="15" fill="#8ea4bb" font-weight="400" text-anchor="start">fast resume of long idle sessions</text>
+<line x1="80" y1="994" x2="532" y2="994" stroke="#17283b"/>
+<text x="82" y="1025" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Humming + FP8</text>
+<text x="248" y="1025" font-size="15" fill="#8ea4bb" font-weight="400" text-anchor="start">81% more tokens on the GPUs</text>
+<line x1="80" y1="1058" x2="532" y2="1058" stroke="#17283b"/>
+<text x="82" y="1089" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Marlin</text>
+<text x="248" y="1089" font-size="15" fill="#8ea4bb" font-weight="400" text-anchor="start">same decode speed, slower prompts</text>
+<line x1="80" y1="1122" x2="532" y2="1122" stroke="#17283b"/>
+<text x="82" y="1153" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Offload</text>
+<text x="248" y="1153" font-size="15" fill="#8ea4bb" font-weight="400" text-anchor="start">fast resume of long idle sessions</text>
 <rect x="584" y="154" width="644" height="222" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
 <text x="612" y="196" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">PREFILL SPEED</text>
-<text x="1200" y="196" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">Humming, new prompts, longer is better</text>
+<text x="1200" y="196" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">BF16 KV cache, new prompts, longer is better</text>
 <text x="614" y="253" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">43,000 tokens</text>
-<text x="786" y="236" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">INT8</text>
-<rect x="800" y="216" width="288" height="28" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
-<text x="810" y="236" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">10.9 s</text>
-<text x="1078" y="236" font-size="15" fill="#08111c" font-weight="700" text-anchor="end">+22% faster</text>
-<text x="1100" y="236" font-size="17" fill="#3ddc6a" font-weight="700" text-anchor="start">3,959 tok/s</text>
-<text x="786" y="269" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">MXFP8</text>
-<rect x="800" y="249" width="235.696" height="28" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
-<text x="810" y="269" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">13.3 s</text>
-<text x="1047.7" y="269" font-size="17" fill="#8aa0b8" font-weight="700" text-anchor="start">3,240 tok/s</text>
+<text x="810" y="236" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">Humming</text>
+<rect x="824" y="216" width="248" height="28" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="834" y="236" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">13.2 s</text>
+<text x="1062" y="236" font-size="15" fill="#08111c" font-weight="700" text-anchor="end">+36% faster</text>
+<text x="1084" y="236" font-size="17" fill="#3ddc6a" font-weight="700" text-anchor="start">3,259 tok/s</text>
+<text x="810" y="269" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">Marlin</text>
+<rect x="824" y="249" width="181.72" height="28" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="834" y="269" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">18.0 s</text>
+<text x="1017.72" y="269" font-size="17" fill="#8aa0b8" font-weight="700" text-anchor="start">2,388 tok/s</text>
 <text x="614" y="329" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">87,000 tokens</text>
-<text x="786" y="312" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">INT8</text>
-<rect x="800" y="292" width="268.65" height="28" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
-<text x="810" y="312" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">23.5 s</text>
-<text x="1058.65" y="312" font-size="15" fill="#08111c" font-weight="700" text-anchor="end">+20% faster</text>
-<text x="1080.65" y="312" font-size="17" fill="#3ddc6a" font-weight="700" text-anchor="start">3,693 tok/s</text>
-<text x="786" y="345" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">MXFP8</text>
-<rect x="800" y="325" width="224.348" height="28" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
-<text x="810" y="345" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">28.1 s</text>
-<text x="1036.35" y="345" font-size="17" fill="#8aa0b8" font-weight="700" text-anchor="start">3,084 tok/s</text>
-<rect x="584" y="398" width="644" height="182" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="810" y="312" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">Humming</text>
+<rect x="824" y="292" width="234.683" height="28" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="834" y="312" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">28.1 s</text>
+<text x="1048.68" y="312" font-size="15" fill="#08111c" font-weight="700" text-anchor="end">+35% faster</text>
+<text x="1070.68" y="312" font-size="17" fill="#3ddc6a" font-weight="700" text-anchor="start">3,084 tok/s</text>
+<text x="810" y="345" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">Marlin</text>
+<rect x="824" y="325" width="174.414" height="28" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="834" y="345" font-size="14" fill="#08111c" font-weight="600" text-anchor="start">37.8 s</text>
+<text x="1010.41" y="345" font-size="17" fill="#8aa0b8" font-weight="700" text-anchor="start">2,292 tok/s</text>
+<rect x="584" y="398" width="644" height="246" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
 <text x="612" y="440" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">KV CACHE, OFFLOAD PROFILES</text>
-<text x="1200" y="440" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">tokens</text>
-<rect x="612" y="460" width="76" height="44" rx="8" fill="none" stroke="#3ddc6a" stroke-width="1.5"/>
-<text x="650" y="488" font-size="15" fill="#3ddc6a" font-weight="700" text-anchor="middle">TIER 1</text>
-<text x="706" y="479" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">GPU memory</text>
-<text x="706" y="499" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="start">running and recent sessions</text>
-<text x="1200" y="490" font-size="20" fill="#3ddc6a" font-weight="700" text-anchor="end">1,144,179</text>
-<rect x="612" y="518" width="76" height="44" rx="8" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
-<text x="650" y="546" font-size="15" fill="#a78bfa" font-weight="700" text-anchor="middle">TIER 2</text>
-<text x="706" y="537" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Host RAM, 48 GiB</text>
-<text x="706" y="557" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="start">copies that outlive the GPU cache</text>
-<text x="1200" y="548" font-size="20" fill="#a78bfa" font-weight="700" text-anchor="end">~1,880,000</text>
-<rect x="584" y="602" width="644" height="182" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
-<text x="612" y="644" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">RESUME A 110,000-TOKEN SESSION</text>
-<text x="1200" y="644" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">time to first token, 200 W, Marlin</text>
-<text x="614" y="684" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">New prefill</text>
-<rect x="774" y="664" width="344" height="28" rx="6" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
-<text x="1130" y="684" font-size="18" fill="#8aa0b8" font-weight="700" text-anchor="start">65 s</text>
-<text x="614" y="726" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Tier 2 hit</text>
-<rect x="774" y="706" width="6" height="28" rx="3.0" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
-<text x="792" y="726" font-size="18" fill="#a78bfa" font-weight="700" text-anchor="start">0.6 s</text>
-<text x="614" y="764" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">Tier 2 has the session after the GPUs drop it.</text>
-<rect x="584" y="806" width="644" height="328" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
-<text x="612" y="848" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">DECODE PER SESSION</text>
-<text x="1200" y="848" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">Humming, tok/s</text>
-<rect x="614" y="868" width="14" height="14" rx="3" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
-<text x="635" y="880" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">INT8, code</text>
-<rect x="760" y="868" width="14" height="14" rx="3" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
-<text x="781" y="880" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">MXFP8, code</text>
-<rect x="906" y="868" width="14" height="14" rx="3" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
-<text x="927" y="880" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">INT8, prose</text>
-<rect x="1052" y="868" width="14" height="14" rx="3" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
-<text x="1073" y="880" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">MXFP8, prose</text>
-<line x1="612" y1="1088" x2="1200" y2="1088" stroke="#2b4562"/>
-<rect x="630" y="926" width="35.5" height="162" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
-<text x="647.75" y="918" font-size="15" fill="#3ddc6a" font-weight="700" text-anchor="middle">225</text>
-<rect x="671.5" y="930.688" width="35.5" height="157.312" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
-<text x="689.25" y="922.688" font-size="15" fill="#8aa0b8" font-weight="700" text-anchor="middle">218</text>
-<rect x="713" y="995.171" width="35.5" height="92.829" rx="5" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
-<text x="730.75" y="987.171" font-size="15" fill="#38e0e8" font-weight="700" text-anchor="middle">129</text>
-<rect x="754.5" y="997.623" width="35.5" height="90.3767" rx="5" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
-<text x="772.25" y="989.623" font-size="15" fill="#5f7f9e" font-weight="700" text-anchor="middle">125</text>
-<text x="710" y="1114" font-size="15" fill="#8ea4bb" font-weight="600" text-anchor="middle">1 session</text>
-<rect x="826" y="965.166" width="35.5" height="122.834" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
-<text x="843.75" y="957.166" font-size="15" fill="#3ddc6a" font-weight="700" text-anchor="middle">170</text>
-<rect x="867.5" y="976.273" width="35.5" height="111.727" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
-<text x="885.25" y="968.273" font-size="15" fill="#8aa0b8" font-weight="700" text-anchor="middle">155</text>
-<rect x="909" y="1022.94" width="35.5" height="65.0597" rx="5" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
-<text x="926.75" y="1014.94" font-size="15" fill="#38e0e8" font-weight="700" text-anchor="middle">90</text>
-<rect x="950.5" y="1023.3" width="35.5" height="64.699" rx="5" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
-<text x="968.25" y="1015.3" font-size="15" fill="#5f7f9e" font-weight="700" text-anchor="middle">90</text>
-<text x="906" y="1114" font-size="15" fill="#8ea4bb" font-weight="600" text-anchor="middle">4 sessions</text>
-<rect x="1022" y="991.637" width="35.5" height="96.3633" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
-<text x="1039.75" y="983.637" font-size="15" fill="#3ddc6a" font-weight="700" text-anchor="middle">134</text>
-<rect x="1063.5" y="997.695" width="35.5" height="90.3045" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
-<text x="1081.25" y="989.695" font-size="15" fill="#8aa0b8" font-weight="700" text-anchor="middle">125</text>
-<rect x="1105" y="1033.47" width="35.5" height="54.5289" rx="5" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
-<text x="1122.75" y="1025.47" font-size="15" fill="#38e0e8" font-weight="700" text-anchor="middle">76</text>
-<rect x="1146.5" y="1036.5" width="35.5" height="51.4996" rx="5" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
-<text x="1164.25" y="1028.5" font-size="15" fill="#5f7f9e" font-weight="700" text-anchor="middle">71</text>
-<text x="1102" y="1114" font-size="15" fill="#8ea4bb" font-weight="600" text-anchor="middle">6 sessions</text>
-<text x="640" y="1164" font-size="13" fill="#7c93ab" font-weight="400" text-anchor="middle">Greedy, 800 output tokens, 48 GiB offload, both checkpoints on the same day. Resume: MXFP8 with Marlin, nightly 5abeebdb, 32 GiB, 200 W.</text>
+<text x="1200" y="440" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">KV capacity in tokens</text>
+<text x="614" y="474" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="start">Tier</text>
+<text x="700" y="474" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="start">What it holds</text>
+<text x="1078" y="474" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="end">BF16</text>
+<text x="1198" y="474" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="end">FP8</text>
+<line x1="612" y1="486" x2="1200" y2="486" stroke="#17283b"/>
+<text x="614" y="517" font-size="16" fill="#3ddc6a" font-weight="400" text-anchor="start">Tier 1</text>
+<text x="700" y="508" font-size="16" fill="#edf3fa" font-weight="400" text-anchor="start">GPU memory</text>
+<text x="700" y="527" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="start">running and recent sessions</text>
+<text x="1078" y="517" font-size="18" fill="#edf3fa" font-weight="400" text-anchor="end">1.14M</text>
+<text x="1198" y="517" font-size="18" fill="#edf3fa" font-weight="400" text-anchor="end">2.07M</text>
+<line x1="612" y1="536" x2="1200" y2="536" stroke="#17283b"/>
+<text x="614" y="567" font-size="16" fill="#a78bfa" font-weight="400" text-anchor="start">Tier 2</text>
+<text x="700" y="558" font-size="16" fill="#edf3fa" font-weight="400" text-anchor="start">Host RAM, 48 GiB</text>
+<text x="700" y="577" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="start">copies of idle sessions</text>
+<text x="1078" y="567" font-size="18" fill="#edf3fa" font-weight="400" text-anchor="end">1.88M</text>
+<text x="1198" y="567" font-size="18" fill="#edf3fa" font-weight="400" text-anchor="end">3.67M</text>
+<line x1="612" y1="586" x2="1200" y2="586" stroke="#17283b"/>
+<text x="614" y="617" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Total</text>
+<text x="700" y="617" font-size="14" fill="#8ea4bb" font-weight="400" text-anchor="start">at most, copies can overlap</text>
+<text x="1078" y="617" font-size="18" fill="#edf3fa" font-weight="600" text-anchor="end">3.03M</text>
+<text x="1198" y="617" font-size="18" fill="#edf3fa" font-weight="600" text-anchor="end">5.74M</text>
+<rect x="584" y="666" width="644" height="182" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="612" y="708" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">RESUME A 110,000-TOKEN SESSION</text>
+<text x="1200" y="708" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">first token, 200 W, Marlin</text>
+<text x="614" y="748" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">New prefill</text>
+<rect x="774" y="728" width="344" height="28" rx="6" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="1130" y="748" font-size="18" fill="#8aa0b8" font-weight="700" text-anchor="start">65 s</text>
+<text x="614" y="790" font-size="16" fill="#edf3fa" font-weight="600" text-anchor="start">Tier 2 hit</text>
+<rect x="774" y="770" width="6" height="28" rx="3.0" fill="#a78bfa" stroke="none" stroke-width="1.5"/>
+<text x="792" y="790" font-size="18" fill="#a78bfa" font-weight="700" text-anchor="start">0.6 s</text>
+<text x="614" y="828" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">Tier 2 has the session after the GPUs drop it.</text>
+<rect x="584" y="870" width="644" height="328" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="612" y="912" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">DECODE PER SESSION</text>
+<text x="1200" y="912" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">Humming, by KV cache type, tok/s</text>
+<rect x="614" y="932" width="14" height="14" rx="3" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="635" y="944" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">BF16, code</text>
+<rect x="760" y="932" width="14" height="14" rx="3" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="781" y="944" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">FP8, code</text>
+<rect x="906" y="932" width="14" height="14" rx="3" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
+<text x="927" y="944" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">BF16, prose</text>
+<rect x="1052" y="932" width="14" height="14" rx="3" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
+<text x="1073" y="944" font-size="14" fill="#c5d3e2" font-weight="500" text-anchor="start">FP8, prose</text>
+<line x1="612" y1="1152" x2="1200" y2="1152" stroke="#2b4562"/>
+<rect x="630" y="992.767" width="35.5" height="159.233" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="647.75" y="984.767" font-size="15" fill="#8aa0b8" font-weight="700" text-anchor="middle">236</text>
+<rect x="671.5" y="990" width="35.5" height="162" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="689.25" y="982" font-size="15" fill="#3ddc6a" font-weight="700" text-anchor="middle">240</text>
+<rect x="713" y="1069.85" width="35.5" height="82.1475" rx="5" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
+<text x="730.75" y="1061.85" font-size="15" fill="#5f7f9e" font-weight="700" text-anchor="middle">122</text>
+<rect x="754.5" y="1063.51" width="35.5" height="88.4925" rx="5" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
+<text x="772.25" y="1055.51" font-size="15" fill="#38e0e8" font-weight="700" text-anchor="middle">131</text>
+<text x="710" y="1178" font-size="15" fill="#8ea4bb" font-weight="600" text-anchor="middle">1 session</text>
+<rect x="826" y="1040.83" width="35.5" height="111.172" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="843.75" y="1032.83" font-size="15" fill="#8aa0b8" font-weight="700" text-anchor="middle">165</text>
+<rect x="867.5" y="1042.52" width="35.5" height="109.485" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="885.25" y="1034.52" font-size="15" fill="#3ddc6a" font-weight="700" text-anchor="middle">162</text>
+<rect x="909" y="1092.53" width="35.5" height="59.4675" rx="5" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
+<text x="926.75" y="1084.53" font-size="15" fill="#5f7f9e" font-weight="700" text-anchor="middle">88</text>
+<rect x="950.5" y="1092.73" width="35.5" height="59.265" rx="5" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
+<text x="968.25" y="1084.73" font-size="15" fill="#38e0e8" font-weight="700" text-anchor="middle">88</text>
+<text x="906" y="1178" font-size="15" fill="#8ea4bb" font-weight="600" text-anchor="middle">4 sessions</text>
+<rect x="1022" y="1062.16" width="35.5" height="89.8425" rx="5" fill="#8aa0b8" stroke="none" stroke-width="1.5"/>
+<text x="1039.75" y="1054.16" font-size="15" fill="#8aa0b8" font-weight="700" text-anchor="middle">133</text>
+<rect x="1063.5" y="1060.74" width="35.5" height="91.26" rx="5" fill="#3ddc6a" stroke="none" stroke-width="1.5"/>
+<text x="1081.25" y="1052.74" font-size="15" fill="#3ddc6a" font-weight="700" text-anchor="middle">135</text>
+<rect x="1105" y="1104.48" width="35.5" height="47.52" rx="5" fill="#5f7f9e" stroke="none" stroke-width="1.5"/>
+<text x="1122.75" y="1096.48" font-size="15" fill="#5f7f9e" font-weight="700" text-anchor="middle">70</text>
+<rect x="1146.5" y="1104.48" width="35.5" height="47.52" rx="5" fill="#38e0e8" stroke="none" stroke-width="1.5"/>
+<text x="1164.25" y="1096.48" font-size="15" fill="#38e0e8" font-weight="700" text-anchor="middle">70</text>
+<text x="1102" y="1178" font-size="15" fill="#8ea4bb" font-weight="600" text-anchor="middle">6 sessions</text>
+<rect x="52" y="1220" width="1176" height="146" rx="18" fill="#0c1725" stroke="#233a54" stroke-width="1.5"/>
+<text x="80" y="1262" font-size="18" fill="#dbe6f2" font-weight="700" text-anchor="start">TWO GPUS: W4 CHECKPOINT</text>
+<text x="1200" y="1262" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="end">FP8 KV cache, Marlin kernels, no offload, 225 W</text>
+<line x1="80" y1="1280" x2="1200" y2="1280" stroke="#17283b"/>
+<text x="82" y="1304" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="start">Decode, 1 session</text>
+<text x="82" y="1333" font-size="24" fill="#fbbf24" font-weight="700" text-anchor="start">182 / 100</text>
+<text x="82" y="1353" font-size="13" fill="#c5d3e2" font-weight="400" text-anchor="start">code / prose, tok/s</text>
+<text x="306" y="1304" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="start">Decode, 6 sessions</text>
+<text x="306" y="1333" font-size="24" fill="#fbbf24" font-weight="700" text-anchor="start">96 / 52</text>
+<text x="306" y="1353" font-size="13" fill="#c5d3e2" font-weight="400" text-anchor="start">code / prose, tok/s</text>
+<text x="530" y="1304" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="start">New 43,000-token prompt</text>
+<text x="530" y="1333" font-size="24" fill="#fbbf24" font-weight="700" text-anchor="start">26.7 s</text>
+<text x="530" y="1353" font-size="13" fill="#c5d3e2" font-weight="400" text-anchor="start">13.3 s on four GPUs</text>
+<text x="754" y="1304" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="start">KV cache on the GPUs</text>
+<text x="754" y="1333" font-size="24" fill="#fbbf24" font-weight="700" text-anchor="start">2.08M tokens</text>
+<text x="754" y="1353" font-size="13" fill="#c5d3e2" font-weight="400" text-anchor="start">2.07M on four, FP8</text>
+<text x="978" y="1304" font-size="14" fill="#8ea4bb" font-weight="500" text-anchor="start">Weights</text>
+<text x="978" y="1333" font-size="24" fill="#fbbf24" font-weight="700" text-anchor="start">18 GB</text>
+<text x="978" y="1353" font-size="13" fill="#c5d3e2" font-weight="400" text-anchor="start">32 GB for MXFP8</text>
+<text x="640" y="1392" font-size="13" fill="#7c93ab" font-weight="400" text-anchor="middle">All panels above the last one: four GPUs with MXFP8. Greedy, 800 output tokens, 48 GiB offload. BF16 decode: mean of two runs. Resume: Marlin, nightly 5abeebdb, 32 GiB, 200 W.</text>
 </svg>

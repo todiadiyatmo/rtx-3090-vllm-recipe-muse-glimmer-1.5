@@ -9,7 +9,7 @@ import vllm
 RECIPE = Path(__file__).resolve().parents[2] / "recipe"
 STOCK = [
     line.split("  ", 1)
-    for overlay in ("overlay-base", "overlay-offload", "overlay-int8")
+    for overlay in ("overlay-base", "overlay-offload")
     for line in (RECIPE / overlay / "STOCK_SHA256SUMS").read_text().splitlines()
 ]
 

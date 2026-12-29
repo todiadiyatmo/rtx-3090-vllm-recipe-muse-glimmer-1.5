@@ -5,25 +5,25 @@
 #
 # VLLM_IMAGE      image to test (default: the recipe's)
 # MUSE_MODEL_DIR  checkpoint; tests that need it are skipped when unset
-# MUSE_INT8_DIR   INT8 checkpoint; tests that need it are skipped when unset
+# MUSE_W4_DIR     W4 checkpoint; tests that need it are skipped when unset
 # MUSE_DRAFT_DIR  drafter; tests that need it are skipped when unset
 # OVERLAYS        overlays under recipe/ to mount, separated by colons (default:
-#                 overlay-base:overlay-offload:overlay-int8); empty for an image that already contains them
+#                 overlay-base:overlay-offload); empty for an image that already contains them
 # TEST_CPUS, TEST_MEMORY  container limits (default: 3 CPUs, 12g)
 #
 # Uses the runc runtime and no network, so no test can reach a GPU.
 set -uo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-compose=$root/recipe/muse-glimmer-1.5-30b-tp4-base-fp8.yml
+compose=$root/recipe/muse-glimmer-1.5-30b-tp4-base.yml
 image=${VLLM_IMAGE:-$(sed -nE 's/^ *image: \$\{VLLM_IMAGE:-(.*)\}$/\1/p' "$compose")}
 packages=/usr/local/lib/python3.14/dist-packages
 
 checkpoints=()
-for name in MUSE_MODEL_DIR MUSE_INT8_DIR MUSE_DRAFT_DIR; do
+for name in MUSE_MODEL_DIR MUSE_W4_DIR MUSE_DRAFT_DIR; do
   [ -z "${!name:-}" ] || checkpoints+=(-v "$(realpath "${!name}"):/$name:ro" -e "$name=/$name")
 done
-overlays=${OVERLAYS-overlay-base:overlay-offload:overlay-int8}
+overlays=${OVERLAYS-overlay-base:overlay-offload}
 overlay=(-e "OVERLAYS=$overlays")
 declare -A mounts=() # a later overlay's copy of a file wins
 while read -r file; do

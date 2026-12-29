@@ -37,6 +37,35 @@ def test_backend_accepts_the_sliding_window_layers(backend, non_causal):
     assert path == selected.get_path()
 
 
+def test_flashinfer_stores_the_global_layers_in_fp8():
+    layer = AttentionSelectorConfig(
+        head_size=128, dtype=torch.bfloat16, kv_cache_dtype="fp8", block_size=None, use_kv_connector=True
+    )
+    flashinfer = AttentionBackendEnum.FLASHINFER
+    assert current_platform.get_attn_backend_cls(flashinfer, layer, num_heads=8) == flashinfer.get_path()
+
+
+@pytest.mark.parametrize("dtype, runs", [("auto", True), ("fp8", False)])
+def test_triton_refuses_an_fp8_cache(monkeypatch, dtype, runs):
+    """That is why the FP8 profile skips the sliding-window layers."""
+    impl = AttentionBackendEnum.TRITON_ATTN.get_class().get_impl_cls()
+    monkeypatch.setattr(type(current_platform), "get_device_name", lambda *_: "RTX 3090")
+    build = lambda: impl(
+        num_heads=8,
+        head_size=128,
+        scale=1.0,
+        num_kv_heads=8,
+        alibi_slopes=None,
+        sliding_window=2048,
+        kv_cache_dtype=dtype,
+    )
+    if runs:
+        build()
+        return
+    with pytest.raises(ValueError, match="FP8 KV cache is not supported"):
+        build()
+
+
 @pytest.mark.parametrize("sliding", ["TRITON_ATTN", "FLASHINFER"])
 def test_drafter_follows_the_sliding_window_option(sliding):
     """All drafter layers are sliding-window layers, so the option moves them too.

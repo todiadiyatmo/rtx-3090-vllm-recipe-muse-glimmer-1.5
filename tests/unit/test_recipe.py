@@ -37,8 +37,8 @@ def target() -> dict:
 
 
 @pytest.fixture
-def int8() -> dict:
-    return load("MUSE_INT8_DIR")
+def w4() -> dict:
+    return load("MUSE_W4_DIR")
 
 
 @pytest.fixture
@@ -46,13 +46,8 @@ def draft() -> dict:
     return load("MUSE_DRAFT_DIR")
 
 
-def recipe(name: str) -> Path:
-    return RECIPE / f"muse-glimmer-1.5-30b-tp4-{name}.yml"
-
-
-def model_dir_and_mounts(path: Path) -> tuple[str, list[str]]:
-    model, *mounts = service(path)["volumes"]
-    return model["source"], mounts
+def recipe(name: str, gpus: int = 4) -> Path:
+    return RECIPE / f"muse-glimmer-1.5-30b-tp{gpus}-{name}.yml"
 
 
 def patched_files(path: Path) -> dict[str, str]:
@@ -66,11 +61,10 @@ def patched_files(path: Path) -> dict[str, str]:
 @pytest.mark.parametrize(
     "name, overlays",
     [
-        ("base-fp8", ["base"]),
-        ("base-int8", ["base", "int8"]),
+        ("base", ["base"]),
         ("humming-offload-dflash", ["offload"]),
         ("marlin-offload-dflash", ["offload"]),
-        ("int8-offload-dflash", ["offload"]),
+        ("humming-offload-kvfp8-dflash", ["offload"]),
         ("humming-dflash", []),
         ("marlin-dflash", []),
     ],
@@ -85,26 +79,6 @@ def test_profile_mounts_every_file_of_its_overlays(name, overlays):
     assert patched_files(recipe(name)) == expected
 
 
-def test_int8_base_changes_only_the_checkpoint_and_one_file():
-    fp8, int8 = service(recipe("base-fp8")), service(recipe("base-int8"))
-    fp8_model, fp8_mounts = model_dir_and_mounts(recipe("base-fp8"))
-    int8_model, int8_mounts = model_dir_and_mounts(recipe("base-int8"))
-    assert "${MODEL_DIR:-" in fp8_model and "${INT8_MODEL_DIR:-" in int8_model
-    assert [m for m in int8_mounts if "/overlay-int8/" not in m] == fp8_mounts
-    del fp8["volumes"], int8["volumes"]
-    assert int8 == fp8
-
-
-def test_int8_profile_changes_only_the_kernels():
-    """Without these kernels the W8A8 layers run with Cutlass, which prefills slower."""
-    fp8, int8 = options(recipe("humming-offload-dflash")), options(recipe("int8-offload-dflash"))
-    changed = [(a, b) for a, b in zip(fp8, int8, strict=True) if a != b]
-    assert len(changed) == 1
-    assert json.loads(changed[0][1].removeprefix("--kernel-config=")) == {
-        "linear_backend_per_quant": {"int8_w8a8": "humming", "mixed_precision": "humming"}
-    }
-
-
 @pytest.mark.parametrize("kernel", ["humming", "marlin"])
 @pytest.mark.parametrize("offload", [True, False], ids=["offload", "gpu-only"])
 def test_profile_adds_only_what_its_name_says(kernel, offload):
@@ -116,7 +90,42 @@ def test_profile_adds_only_what_its_name_says(kernel, offload):
     kernels = next(arg for arg in args if arg.startswith("--kernel-config="))
     assert json.loads(kernels.split("=", 1)[1]) == {"linear_backend_per_quant": {"mxfp8": kernel}}
     args = [arg for arg in args if not arg.startswith(("--kernel-config=", "--speculative-config="))]
-    assert args == options(recipe("base-fp8"))
+    assert args == options(recipe("base"))
+
+
+def test_kv_fp8_profile_changes_only_the_global_layers():
+    """The sliding-window layers and the drafter keep BF16, see test_attention_backend.py."""
+    bf16, fp8 = recipe("humming-offload-dflash"), recipe("humming-offload-kvfp8-dflash")
+    args = options(fp8)
+    at = args.index("--kv-cache-dtype")
+    assert args[at : at + 4] == ["--kv-cache-dtype", "fp8", "--kv-cache-dtype-skip-layers", "sliding_window"]
+    args[at : at + 4] = ["--kv-cache-dtype", "auto"]
+    assert args == options(bf16)
+    assert service(fp8)["volumes"] == service(bf16)["volumes"]
+
+
+def test_two_gpu_base_changes_only_the_gpus_and_the_checkpoint():
+    four, two = service(recipe("base")), service(recipe("w4-base", 2))
+    assert two["volumes"][0]["source"] == "${W4_MODEL_DIR:-./models/Muse-Glimmer-1.5-30B-W4}"
+    assert two["volumes"][1:] == four["volumes"][1:]
+    assert two["deploy"]["resources"]["reservations"]["devices"][0]["device_ids"] == ["0", "1"]
+    assert two["environment"] == four["environment"] | {"CUDA_VISIBLE_DEVICES": "0,1"}
+    at = two["command"].index("--tensor-parallel-size") + 1
+    assert two["command"][at] == "2"
+    two["command"][at] = "4"
+    for key in ("volumes", "deploy", "environment"):
+        del four[key], two[key]
+    assert two == four
+
+
+def test_two_gpu_profile_adds_the_drafter_and_kv_fp8():
+    args = options(recipe("w4-kvfp8-dflash", 2))
+    args = [arg for arg in args if not arg.startswith("--speculative-config=")]
+    at = args.index("--kv-cache-dtype")
+    assert args[at : at + 4] == ["--kv-cache-dtype", "fp8", "--kv-cache-dtype-skip-layers", "sliding_window"]
+    args[at : at + 4] = ["--kv-cache-dtype", "auto"]
+    assert args == options(recipe("w4-base", 2))
+    assert patched_files(recipe("w4-kvfp8-dflash", 2)) == {}
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
@@ -128,13 +137,31 @@ def test_image_accepts_the_options(path):
         ["--model", *options(path)]
     )
     assert args.max_model_len == 378528
-    if "-base-" in path.stem:
+    if path.stem.endswith("-base"):
         assert not args.speculative_config
         return
     speculative = args.speculative_config
     if isinstance(speculative, str):
         speculative = json.loads(speculative)
     assert speculative["num_speculative_tokens"] == 7
+
+
+@pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
+def test_server_date_stays_out_of_the_prompt(path):
+    """The date is near the start of the prompt, so a new day would drop every cached prefix."""
+    prefix = "--default-chat-template-kwargs="
+    values = [arg.removeprefix(prefix) for arg in options(path) if arg.startswith(prefix)]
+    assert [json.loads(value) for value in values] == [{"current_date": ""}]
+
+
+def test_template_omits_an_empty_date(target):
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(os.environ["MUSE_MODEL_DIR"])
+    chat = [{"role": "user", "content": "Hi"}]
+    render = lambda **kwargs: tokenizer.apply_chat_template(chat, tokenize=False, **kwargs)
+    assert "Current date" in render()
+    assert "Current date" not in render(current_date="")
 
 
 def test_image_has_the_model_drafter_and_parsers():
@@ -161,25 +188,14 @@ def test_host_slot_holds_one_group_of_layers(target):
     assert row * layers.count("full_attention") * 128 == 851968
 
 
-def test_int8_checkpoint_mixes_w8a8_and_w8a16(int8, target):
-    """The README's list of layers per format."""
-    config = int8["quantization_config"]
-    layers = {}
-    for group in config["config_groups"].values():
-        assert (group["weights"]["num_bits"], group["weights"]["strategy"]) == (8, "channel")
-        activations = group["input_activations"]
-        if activations:
-            assert activations["num_bits"] == 8 and activations["dynamic"] and activations["symmetric"]
-        layers["w8a8" if activations else "w8a16"] = {
-            name.removeprefix("re:.*\\.").removesuffix("$") for name in group["targets"]
-        }
-    assert layers == {
-        "w8a8": {f"self_attn\\.{n}_proj" for n in ("q", "k", "v", "gate")}
-        | {"mlp\\.gate_proj", "mlp\\.up_proj"},
-        "w8a16": {"self_attn\\.o_proj", "mlp\\.down_proj"},
-    }
-    text, fp8_text = int8.get("text_config", int8), target.get("text_config", target)
-    assert text["layer_types"] == fp8_text["layer_types"]
+def test_w4_checkpoint_is_the_same_model_in_whole_groups_per_gpu(w4, target):
+    """A quantization group may not be split between the two GPUs."""
+    text, mxfp8 = w4.get("text_config", w4), target.get("text_config", target)
+    assert text["layer_types"] == mxfp8["layer_types"]
+    sizes = {g["weights"]["group_size"] for g in w4["quantization_config"]["config_groups"].values()}
+    assert sizes == {32, 128}
+    assert text["intermediate_size"] // 2 % 32 == 0
+    assert text["hidden_size"] // 2 % 32 == 0
 
 
 def test_drafter_matches_the_target(target, draft):

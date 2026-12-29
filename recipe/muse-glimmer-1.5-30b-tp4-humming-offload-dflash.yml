@@ -52,6 +52,7 @@ services:
       - --tool-call-parser
       - muse_glimmer
       - --enable-auto-tool-choice
+      - '--default-chat-template-kwargs={"current_date": ""}'
       - --host
       - 0.0.0.0
       - --port

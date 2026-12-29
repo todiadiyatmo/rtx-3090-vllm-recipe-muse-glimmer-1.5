@@ -25,7 +25,9 @@ services:
       - --dtype
       - bfloat16
       - --kv-cache-dtype
-      - auto
+      - fp8
+      - --kv-cache-dtype-skip-layers
+      - sliding_window
       - --tensor-parallel-size
       - "4"
       - --max-model-len
@@ -35,7 +37,7 @@ services:
       - --max-num-batched-tokens
       - "${MAX_NUM_BATCHED_TOKENS:-4096}"
       - '--attention-config={"backend_per_kind": {"full_attention": "FLASHINFER", "sliding_window": "TRITON_ATTN"}}'
-      - '--kernel-config={"linear_backend_per_quant": {"int8_w8a8": "humming", "mixed_precision": "humming"}}'
+      - '--kernel-config={"linear_backend_per_quant": {"mxfp8": "humming"}}'
       - --gpu-memory-utilization
       - ${GPU_MEMORY_UTILIZATION:-0.92}
       - --disable-custom-all-reduce
@@ -52,6 +54,7 @@ services:
       - --tool-call-parser
       - muse_glimmer
       - --enable-auto-tool-choice
+      - '--default-chat-template-kwargs={"current_date": ""}'
       - --host
       - 0.0.0.0
       - --port
