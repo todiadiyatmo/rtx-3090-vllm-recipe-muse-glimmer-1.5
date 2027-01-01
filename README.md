@@ -263,14 +263,16 @@ The Marlin prompt times at 200 W were measured with the NVFP4 drafter.
 
 The Compose files mount these files read-only over the copies in the image. Paths are relative to `vllm/`.
 
-**[`overlay-base`](recipe/overlay-base/): every profile, six files**
+**[`overlay-base`](recipe/overlay-base/): every profile, seven files**
 
 | File | What it does | Origin |
 |---|---|---|
 | `v1/attention/backends/flashinfer.py` | Lets FlashInfer run with the DFlash drafter, whose padding rows it otherwise rejects | This repository |
 | `model_executor/parameter.py`<br>`model_executor/layers/quantization/compressed_tensors/transform/module.py` | Load the W4A16 drafter, which uses Hadamard transforms, on more than one GPU | This repository |
 | `v1/core/swa_tail_eviction.py` (new)<br>`v1/core/single_type_kv_cache_manager.py` | The [eviction order](#eviction) in GPU memory | This repository |
+| `v1/core/single_type_kv_cache_manager.py` (also in the row above) | Keeps the drafter's cache usable when the next request shares a prefix but is shorter | [PR 78095](https://github.com/vllm-project/vllm/pull/78095) |
 | `tool_parsers/muse_glimmer_tool_parser.py` | Constrains requests that force a tool with `tool_choice` to the model's call format | [PR 77307](https://github.com/vllm-project/vllm/pull/77307) |
+| `tool_parsers/muse_tool_parser.py`<br>`tool_parsers/muse_glimmer_tool_parser.py` (also in the row above) | Keeps string tool arguments as strings when they look like JSON | [PR 76574](https://github.com/vllm-project/vllm/pull/76574) |
 
 **[`overlay-offload`](recipe/overlay-offload/): the offload profiles, eleven more files**
 
@@ -279,7 +281,7 @@ The Compose files mount these files read-only over the copies in the image. Path
 | `distributed/kv_transfer/kv_connector/v1/offloading/{config,worker}.py`<br>`v1/kv_offload/{base,config,file_mapper}.py`<br>`v1/kv_offload/cpu/spec.py`<br>`v1/kv_offload/cpu/endpoints/local.py`<br>`v1/kv_offload/cpu/platforms/{base,cuda}.py`<br>`v1/kv_offload/tiering/spec.py` | Size a host RAM slot for one KV group instead of all of them, so the same RAM holds more tokens | [PR 56953](https://github.com/vllm-project/vllm/pull/56953) |
 | `v1/kv_offload/cpu/policies/swa_tail_lru.py` (new)<br>`v1/kv_offload/cpu/spec.py` (also in the row above) | The [eviction order](#eviction) in host RAM | This repository |
 
-Both pull requests are open. [`recipe/OVERLAYS.md`](recipe/OVERLAYS.md) has the details, the eviction settings, checksums and porting steps.
+All four pull requests are open. [`recipe/OVERLAYS.md`](recipe/OVERLAYS.md) has the details, the eviction settings, checksums and porting steps.
 
 - `tests/run.sh` checks the overlays, the options and the checkpoints inside the image, without a GPU.
 - `tools/port.sh <image>` merges the overlays into another nightly and lists the conflicts.

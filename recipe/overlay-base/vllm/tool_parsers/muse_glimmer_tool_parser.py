@@ -65,7 +65,6 @@ def _call(name: str, parameters: dict, message: TokenFormat) -> Format:
 
 
 class MuseGlimmerToolParser(MuseToolParser):
-    _preserve_string_parameters = False
     _reasoning_recipients = ("self",)
     _content_recipients = (None, "user", "commentary")
     _non_tool_recipients = ("self", "user", "commentary")

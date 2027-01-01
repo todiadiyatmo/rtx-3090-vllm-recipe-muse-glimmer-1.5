@@ -13,7 +13,9 @@ All files are under the Apache License 2.0. See `LICENSE` and `NOTICE` in each d
 | `model_executor/layers/quantization/compressed_tensors/transform/module.py`, `model_executor/parameter.py` | The W4A16 drafter uses Hadamard transforms in blocks of 64, which vLLM refuses with tensor parallelism. They are allowed when each GPU holds whole blocks | This repository |
 | `v1/core/swa_tail_eviction.py` | A new file: the eviction rules for passed sliding-window tails, shared by GPU memory and host RAM, and the tracker for GPU memory | This repository |
 | `v1/core/single_type_kv_cache_manager.py` | Calls that tracker when a request ends, and moves the passed blocks to the front of the eviction order with vLLM's own `deprioritize_blocks` | This repository |
+| `v1/core/single_type_kv_cache_manager.py` | Also keeps the drafter blocks that a shorter request sharing the same prefix reads, so that request still hits the cache | Pull request 78095, open |
 | `tool_parsers/muse_glimmer_tool_parser.py` | Requests that force a tool with `tool_choice` are constrained to the model's call format | Pull request 77307, open |
+| `tool_parsers/muse_tool_parser.py`, `tool_parsers/muse_glimmer_tool_parser.py` | Tool arguments declared as strings stay strings. Without it, a value that looks like JSON, such as the contents of `package.json` or `1.10`, reaches the client as an object or a number | Pull request 76574, open |
 
 ## `overlay-offload`: the offload profiles
 
@@ -23,8 +25,12 @@ All files are under the Apache License 2.0. See `LICENSE` and `NOTICE` in each d
 | `kv_offload/cpu/policies/swa_tail_lru.py` | A new file: the same eviction rules for host RAM. It needs `swa_tail_eviction.py` from `overlay-base` | This repository |
 | `kv_offload/cpu/spec.py` | Also selects that policy when the model has both full and sliding-window attention and no `eviction_policy` is set | This repository |
 
+- Pull request 76574:
+  https://github.com/vllm-project/vllm/pull/76574
 - Pull request 77307:
   https://github.com/vllm-project/vllm/pull/77307
+- Pull request 78095:
+  https://github.com/vllm-project/vllm/pull/78095
 - Pull request 56953:
   https://github.com/vllm-project/vllm/pull/56953
 

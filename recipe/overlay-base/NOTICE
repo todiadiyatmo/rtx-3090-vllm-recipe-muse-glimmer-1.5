@@ -5,8 +5,12 @@ vLLM
 Copyright contributors to the vLLM project
 https://github.com/vllm-project/vllm
 
-The tool parser change comes from this pull request:
+The tool parser changes come from these pull requests:
 https://github.com/vllm-project/vllm/pull/77307
+https://github.com/vllm-project/vllm/pull/76574
+
+The drafter cache change in single_type_kv_cache_manager.py comes from this pull request:
+https://github.com/vllm-project/vllm/pull/78095
 
 The other changes were made for this repository.
 
